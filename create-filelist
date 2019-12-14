@@ -186,7 +186,7 @@ def main():
         # write to filtered list if appropriate
         imgs = ['.{0}'.format(form) for form in SUPPORTED_IMAGE_FORMATS]
         if any(entry.path.endswith(img) for img in imgs):
-            print(entry.path, file=opts.imagelist)
+            print('{0}\t{1}'.format(entry.size, entry.path), file=opts.imagelist)
         if entry.name in opts.checksum_files:
             checksums[entry.path[2:]] = True
 
