@@ -1560,6 +1560,10 @@ fi
 
 if [[ -n $MIRRORBUFFET ]]; then
     echo DIRECTORY_SIZES.txt >> master-transferlist
+
+    # If there's an rsync temp directory in the top level, delete it to work
+    # around a potential rsync bug.
+    rm -rf $DESTD/.~tmp~
 fi
 
 # The actual transfer
