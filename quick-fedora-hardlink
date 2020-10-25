@@ -353,7 +353,7 @@ def process_candidates(candidates, skip=False):
     updateinterval = 1000
     left = ''
 
-    for _, candidate in candidates.iteritems():
+    for _, candidate in candidates.items():
         if count % updateinterval == 0:
             now = time.time()
             lastspeed = updateinterval / (now - lasttime)
