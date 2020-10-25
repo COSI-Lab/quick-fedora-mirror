@@ -1513,6 +1513,15 @@ fi
 db1 "Mirror starting: $(date)"
 logit r Run start: cfg $cfgfile, tmp $tempd
 
+if [[ -n $MIRRORBUFFET ]]; then
+    # We want to mirror everything, so save the admin from listing the
+    # individual modules.
+    # ZSHISM (get keys from an associative array with (k))
+    MODULES=(${(k)MODULEMAPPING})
+    # BASHEQ MODULES=${!MODULEMAPPING[@]}
+    # bash3 equivalent is terrible
+fi
+
 if (( VERBOSE >= 6 )); then
     echo Times:
     echo LASTTIME=$LASTTIME
@@ -1534,15 +1543,6 @@ if (( VERBOSE >= 6 )); then
 fi
 
 (( VERBOSE >= 8 )) && set -x
-
-if [[ -n $MIRRORBUFFET ]]; then
-    # We want to mirror everything, so save the admin from listing the
-    # individual modules.
-    # ZSHISM (get keys from an associative array with (k))
-    MODULES=(${(k)MODULEMAPPING})
-    # BASHEQ MODULES=${!MODULEMAPPING[@]}
-    # bash3 equivalent is terrible
-fi
 
 fetch_file_lists
 
