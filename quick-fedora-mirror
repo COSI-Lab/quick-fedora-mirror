@@ -655,14 +655,21 @@ clean_stale_rsync_temps () {
     db2 Possibly aborted rsync run.  Cleaning up.
     logit a "cleaning up previous aborted run: $(wc -l < staletmpfiles-$mod) file(s)."
 
-    # Move the files in those tmpdirs a level up if a file with the
-    # same name doesn't exist.  We don't update the file lists because
-    # we want rsync to re-check those files and possibly fix up the
-    # permissions.  The dirs will be cleaned up later.
-    # Note that this _may_ leave a few files around which should not be
-    # there.  They will of course be cleaned up at the next run.
+    # Move the files in those tmpdirs a level up if a file with the same name
+    # doesn't exist (and just delete the temp file if it does).  We don't
+    # update the file lists because we want rsync to re-check those files and
+    # possibly fix up the permissions.  The dirs will be cleaned up later.
+    #
+    # Note that this _may_ leave a few files around which should not be there,
+    # and of course the content (and even partial content) will be visible
+    # before it technically should be.  But that's better than nothing getting
+    # done because aborted runs cause an endless buildup of partial transfers.
+    # Extra files, if present, will of course be cleaned up at the next run and
+    # rsync sill handle completing any partial downloads.
+    #
     # XXX We could do better by comparing the stale files against the
-    #   to-be-fransferred list, but it's probably not worth it.
+    # to-be-fransferred list and only move things which are going to be
+    # download in the run, but it's probably not worth it.
     for dir in $(cat staletmpdirs-$mod); do
         pushd $DESTD/$dir
         for file in *; do
@@ -670,9 +677,17 @@ clean_stale_rsync_temps () {
                 logit A Saving previous download $file
                 db3 Saving previous download: $file
                 mv $file ..
+            else
+                logit A Deleting partial download $file
+                db3 Deleting partial download: $file
+                rm -f $file
             fi
         done
         popd
+        # It may be useful to clean up the temp directory, but in many cases
+        # rsync will just recreate it and in any case it really should now be
+        # empty.
+        # rmdir $DESTD/$dir
     done
 }
 
