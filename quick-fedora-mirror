@@ -677,7 +677,7 @@ clean_stale_rsync_temps () {
                 logit A Saving previous download $file
                 db3 Saving previous download: $file
                 mv $file ..
-            else
+            elif [[ -n $RSYNC_PARTIAL_DIR_BUG ]]; then
                 logit A Deleting partial download $file
                 db3 Deleting partial download: $file
                 rm -f $file
@@ -1563,7 +1563,9 @@ if [[ -n $MIRRORBUFFET ]]; then
 
     # If there's an rsync temp directory in the top level, delete it to work
     # around a potential rsync bug.
-    rm -rf $DESTD/.~tmp~
+    if [[ -n $RSYNC_PARTIAL_DIR_BUG ]]; then
+        rm -rf $DESTD/.~tmp~
+    fi
 fi
 
 # The actual transfer

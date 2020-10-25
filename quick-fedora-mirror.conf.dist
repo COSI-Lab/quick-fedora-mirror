@@ -78,6 +78,12 @@ TIMEFILE=
 # processing,  Define NORSYNCRECOVERY (to anything) to prevent this.
 # NORSYNCRECOVERY=
 
+# In some situations rsync may experience a bug which causes it to emit lines like the following:
+# WARNING: foo failed verification -- update put into partial-dir (will try again).
+# These will break transfers and will not go away.  Define
+# RSYNC_PARTIAL_DIR_BUG (to anything) to work around this.
+# RSYNC_PARTIAL_DIR_BUG=
+
 # Define KEEPDIRTIMES (to anything) to make a third rsync call which restores
 # the timestamps of any directories which were modified after file removal.
 # This won't ensure that timestamps are always up to date, but its good enough
