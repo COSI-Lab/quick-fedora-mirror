@@ -8,8 +8,8 @@
 
 # Variables in upper case are user configurables.
 
-# ZSHISM? Turn on empty globs
-set -G
+# ZSHISM? Turn on empty globs and globbing of dots
+set -G -4
 export LANG=C
 # ZSHISM? newline for IFS.
 IFS=$'\n'
@@ -648,6 +648,42 @@ clean_all_transfer_temps () {
     done
 }
 
+clean_single_rsync_temp () {
+    # Move a single rsync temporary file one directory up in the hierarchy
+    #
+    # rsync (at least version 3.2.3) appears to have some sort of bug which
+    # causes it to fail to sync some files.  The working theory is that this
+    # happens for small files which need timestamp changes.  It has been
+    # observed for various .treeinfo (max 1550b), .discinfo (46b max) and a
+    # README.html (479b) file.  When this manifests, a run will never complete
+    # because rsync will fail to transfer the file and move it into the .~tmp~
+    # directory, while q-f-m will move it back where it will tail to transfer
+    # again.
+    #
+    # As a workaround for this, we simply delete "small" files (2kb) instead of
+    # moving them.  Since the number of problem files appears to be small and
+    # small files will transfer quickly, this should have little effect on the
+    # overall transfer.
+    local file=$1
+    local size=$(stat -c '%s' $1)
+
+    db3 "XXXXXX $file $size"
+
+    if [[ -n $RSYNC_PARTIAL_DIR_BUG && "$size" -lt 2048 ]]; then
+        logit A Deleting small previous download $file
+        db3 Deleting small previous download: $file
+        rm -f $file
+    elif [[ ! -f ../$file ]]; then
+        logit A Saving previous download $file
+        db3 Saving previous download: $file
+        mv $file ..
+    elif [[ -n $RSYNC_PARTIAL_DIR_BUG ]]; then
+        logit A Deleting partial download $file
+        db3 Deleting partial download: $file
+        rm -f $file
+    fi
+}
+
 clean_stale_rsync_temps () {
     # Clean up temporaries left over from a previous aborted rsync run.
     local mod=$1
@@ -671,17 +707,9 @@ clean_stale_rsync_temps () {
     # to-be-fransferred list and only move things which are going to be
     # download in the run, but it's probably not worth it.
     for dir in $(cat staletmpdirs-$mod); do
-        pushd $DESTD/$dir
+        pushd "$DESTD/$dir"
         for file in *; do
-            if [[ ! -f ../$file ]]; then
-                logit A Saving previous download $file
-                db3 Saving previous download: $file
-                mv $file ..
-            elif [[ -n $RSYNC_PARTIAL_DIR_BUG ]]; then
-                logit A Deleting partial download $file
-                db3 Deleting partial download: $file
-                rm -f $file
-            fi
+            clean_single_rsync_temp $file
         done
         popd
         # It may be useful to clean up the temp directory, but in many cases
