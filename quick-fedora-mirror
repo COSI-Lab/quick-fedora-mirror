@@ -132,19 +132,33 @@ append_state () {
 
 }
 
+cat_or_email () {
+    # Output the contents of a file, either to stdout or in an email
+    local file=$1
+
+    if [[ ( ! -t 0 ) && ( -n "$EMAILDEST" ) ]]; then
+        mail -E -s "$EMAILSUBJECT" "$EMAILDEST" < $file
+    else
+        cat $file
+    fi
+}
+
 finish () {
-    # Finish up.
+    # Finish up, either dumping output to stdout or, if email is configured and
+    # not running interactively, send email.
     #
     # Takes two optional arguments.  The first is the return value; the script
     # will exit with that value and will dump the output file to stdout if the
-    # value is nonzero.  If the second is nonempty, the output will be dumped
-    # regardless of the return value.
+    # value is nonzero.  If the second is nonempty, the output will be
+    # dumped/mailed regardless of the return value.
     local ret=$1
     local out=$2
     db1 "========================="
     db1 "Mirror finished: $(date) ($ret)"
     logit R "Run end; exiting $ret."
-    [[ $ret -gt 0 || -n $out ]] && cat $outfile
+    if [[ $ret -gt 0 || -n $out ]]; then
+        cat_or_email $outfile
+    fi
     exit $ret
 }
 
@@ -1477,6 +1491,7 @@ process_module () {
 parse_args "$@"
 set_default_vars
 read_config
+
 # XXX check_dependencies
 
 # Paranoia; give us a few extra seconds.
