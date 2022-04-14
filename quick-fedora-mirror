@@ -424,6 +424,7 @@ Requires a configuration file; will search for this file in the following
 locations:
 
   The path provided by -c/--config.
+  /etc/quick-fedora-mirror/quick-fedora-mirror.conf
   /etc/quick-fedora-mirror.conf
   ~/.config/quick-fedora-mirror.conf
   quick-fedora-mirror.conf in the same directory as this script.
@@ -533,6 +534,7 @@ read_config () {
     local file
     for file in \
         $cfgfile \
+        /etc/quick-fedora-mirror/quick-fedora-mirror.conf \
         /etc/quick-fedora-mirror.conf \
         ~/.config/quick-fedora-mirror.conf \
         $(dirname $0)/quick-fedora-mirror.conf \
