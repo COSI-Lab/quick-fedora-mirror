@@ -58,18 +58,19 @@ logit () {
     [[ $item == 'E' ]] && err='ERR:'
     [[ $item == 'e' ]] && err='Err:'
 
+    echo "$item  $err $@" >> $sessionlog
+
     if [[ $LOGITEMS =~ $item || $LOGITEMS =~ '@' ]]; then
-       logwrite $err $*
-   fi
-   if (( VERBOSE >= 3 )); then
-       db3 Log: $err $*
-   fi
+        logwrite $err $*
+    fi
+    if (( VERBOSE >= 3 )); then
+        db3 Log: $err $*
+    fi
 
-   # XXX Consider sending errors to stdout
-   #if [[ -n $err ]]; then
-   #    (>&2 echo $*)
-   #fi
-
+    # XXX Consider sending errors to stdout
+    #if [[ -n $err ]]; then
+    #    (>&2 echo $*)
+    #fi
 }
 
 retcheck () {
@@ -1538,6 +1539,9 @@ fi
 
 outfile=$tempd/output
 touch $outfile
+
+sessionlog=$tempd/sessionlog
+touch $sessionlog
 
 cd $tempd
 
