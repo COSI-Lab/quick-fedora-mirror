@@ -530,6 +530,10 @@ parse_args () {
 }
 
 read_config () {
+    # As a convenience, make sure $HOSTNAME is set
+    if [[ -z "$HOSTNAME" ]]; then
+        HOSTNAME=$(hostname)
+    fi
     # Load up the configuration file from any of a number of locations
     local file
     for file in \
