@@ -1543,6 +1543,8 @@ touch $outfile
 sessionlog=$tempd/sessionlog
 touch $sessionlog
 
+touch $tempd/started-run
+
 cd $tempd
 
 # At this point we can acquire the lock
@@ -1628,6 +1630,8 @@ linecount=$(wc -l < master-transferlist.sorted)
 sep; sep
 db2 Transferring $linecount files.
 # XXX send total count to log as well
+
+touch $tempd/started-transfer
 
 # Now we have a list of everything which has changed recently in every module
 # we want, pass that to rsync (non recursive mode!) and it should transfer just
