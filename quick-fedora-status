@@ -15,10 +15,6 @@ Options:
   -h, --help            This message.
   -w, --watch           Watch output (requires the "watch" command)
 END
-  #--checkin-only        Force a mirrormanager checkin for all modules, but do
-  #                      not transfer, delete or update the timestamp.
-  #--dir-times           Update all directory times. (Not implemented.)
-  #--refresh REGEX       Re-transfer all paths matching REGEX.  (Not implemented.)
 }
 
 parse_args () {
