@@ -106,6 +106,18 @@ show_log () {
     fi
 }
 
+# XXX Try to figure out what rsync is doing
+# XXX Find the PID of the currently running rsync process
+# XXX Run this:
+# timeout 1 strace -s 2047 -p 2799059 --trace read > foo 2>&1 ; grep 'read(4' foo|tail -1|awk -F '\\\\n' '{print $2}'
+# XXX to get a filename, then see how far in the transfer list it is.
+
+trace_rsync () {
+
+    echo
+    echo "rsync running"
+}
+
 parse_args "$@"
 
 set_default_vars
@@ -148,6 +160,7 @@ CURRENTLINE=$(tail -1 $RSYNCLOG)
 # Handle the case where the log exists but it hasn't started transferring files.
 if [[ $CURRENTLINE[1] != "@" ]]; then
     echo "Not currently transferring a file."
+    trace_rsync
     show_log
     exit 0
 fi

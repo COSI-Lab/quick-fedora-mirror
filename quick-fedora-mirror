@@ -349,6 +349,7 @@ do_rsync () {
         # easy in zsh with multios but seems to be terribly difficult under bash.
         db3 Calling $RSYNC $allopts
         logit c calling $RSYNC $allopts
+        # XXX background, then save $!, write it to the session log and wait on it.
         if (( VERBOSE >= 5 )); then
             $RSYNC $allopts 1>&1 2>&2 >> $log 2>> $errlog
         elif (( VERBOSE >= 2 )); then
