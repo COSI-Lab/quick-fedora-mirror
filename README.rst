@@ -162,7 +162,7 @@ up to date and will create the hardlinks directory (assuming, of course, that
 it is called with ``-H``).  But this works *only* if all of the file lists are
 updated at once.
 
-The output also includes a section with checksums of selected files.  By
+The output also includes sections with checksums of selected files.  By
 default, this includes only the repomd.xml files, because they are important,
 their names never change and neither does their size.  So if they ever get
 missed by the mirror process somehow, it's still possible to detect this
