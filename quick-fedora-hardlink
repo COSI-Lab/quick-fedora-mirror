@@ -106,15 +106,15 @@ def config_read(opts):
     """
     with open(opts.config) as cf:
         for line in cf:
-            m = re.search('^\s*DESTD=(\S+)', line)
+            m = re.search(r'^\s*DESTD=(\S+)', line)
             if m:
                 opts.destd = m.group(1)
 
-            m = re.search('^\s*FILELIST=(\S+)', line)
+            m = re.search(r'^\s*FILELIST=(\S+)', line)
             if m:
                 opts.filelist = m.group(1)
 
-            m = re.search('^\s*FILTEREXP=(\S+)', line)
+            m = re.search(r'^\s*FILTEREXP=(\S+)', line)
             if m:
                 opts.filterexp = re.compile(m.group(1).strip('\'"'))
             else:
@@ -136,7 +136,7 @@ def config_check(opts):
 
 def skip_to_files(f):
     for line in f:
-        if re.search('^\[Files', line):
+        if re.search(r'^\[Files', line):
             return True
 
     return False
