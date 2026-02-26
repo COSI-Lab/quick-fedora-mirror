@@ -1526,7 +1526,7 @@ if [[ $? -ne 0 ]]; then
     exit 1
 fi
 if (( VERBOSE <= 8 )); then
-    trap "rm -rf $tempd" EXIT
+    trap "rm -rf $tempd" EXIT INT TERM
 fi
 
 # Set up a FIFO for logging.  Just calling systemd-cat repeatedly just gives us
